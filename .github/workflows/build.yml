@@ -1,0 +1,25 @@
+name: Build APK and AAB
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager --install "platforms;android-36" "build-tools;35.0.0"
+      - name: Build
+        run: |
+          unzip -q OfflineMusicCast.zip
+          cd OfflineMusicCast
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OfflineMusicCast-builds
+          path: |
+            OfflineMusicCast/app/build/outputs/apk/debug/*.apk
+            OfflineMusicCast/app/build/outputs/bundle/release/*.aab
